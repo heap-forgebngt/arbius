@@ -101,6 +101,8 @@ export interface V2EngineV4Interface extends utils.Interface {
     "renounceOwnership()": FunctionFragment;
     "retractionFeePercentage()": FunctionFragment;
     "reward(uint256,uint256)": FunctionFragment;
+    "setModelAddr(bytes32,address)": FunctionFragment;
+    "setModelFee(bytes32,uint256)": FunctionFragment;
     "setPaused(bool)": FunctionFragment;
     "setSolutionMineableRate(bytes32,uint256)": FunctionFragment;
     "setStartBlockTime(uint64)": FunctionFragment;
@@ -297,6 +299,14 @@ export interface V2EngineV4Interface extends utils.Interface {
   encodeFunctionData(
     functionFragment: "reward",
     values: [BigNumberish, BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "setModelAddr",
+    values: [BytesLike, string]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "setModelFee",
+    values: [BytesLike, BigNumberish]
   ): string;
   encodeFunctionData(functionFragment: "setPaused", values: [boolean]): string;
   encodeFunctionData(
@@ -559,6 +569,14 @@ export interface V2EngineV4Interface extends utils.Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "reward", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "setModelAddr",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "setModelFee",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "setPaused", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "setSolutionMineableRate",
@@ -677,6 +695,8 @@ export interface V2EngineV4Interface extends utils.Interface {
     "ContestationVote(address,bytes32,bool)": EventFragment;
     "ContestationVoteFinish(bytes32,uint32,uint32)": EventFragment;
     "Initialized(uint8)": EventFragment;
+    "ModelAddrChanged(bytes32,address)": EventFragment;
+    "ModelFeeChanged(bytes32,uint256)": EventFragment;
     "ModelRegistered(bytes32)": EventFragment;
     "OwnershipTransferred(address,address)": EventFragment;
     "PausedChanged(bool)": EventFragment;
@@ -699,6 +719,8 @@ export interface V2EngineV4Interface extends utils.Interface {
   getEvent(nameOrSignatureOrTopic: "ContestationVote"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "ContestationVoteFinish"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "Initialized"): EventFragment;
+  getEvent(nameOrSignatureOrTopic: "ModelAddrChanged"): EventFragment;
+  getEvent(nameOrSignatureOrTopic: "ModelFeeChanged"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "ModelRegistered"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "OwnershipTransferred"): EventFragment;
   getEvent(nameOrSignatureOrTopic: "PausedChanged"): EventFragment;
@@ -744,6 +766,21 @@ export type ContestationVoteFinishEventFilter =
 export type InitializedEvent = TypedEvent<[number], { version: number }>;
 
 export type InitializedEventFilter = TypedEventFilter<InitializedEvent>;
+
+export type ModelAddrChangedEvent = TypedEvent<
+  [string, string],
+  { id: string; addr: string }
+>;
+
+export type ModelAddrChangedEventFilter =
+  TypedEventFilter<ModelAddrChangedEvent>;
+
+export type ModelFeeChangedEvent = TypedEvent<
+  [string, BigNumber],
+  { id: string; fee: BigNumber }
+>;
+
+export type ModelFeeChangedEventFilter = TypedEventFilter<ModelFeeChangedEvent>;
 
 export type ModelRegisteredEvent = TypedEvent<[string], { id: string }>;
 
@@ -1086,6 +1123,18 @@ export interface V2EngineV4 extends BaseContract {
       ts: BigNumberish,
       overrides?: CallOverrides
     ): Promise<[BigNumber]>;
+
+    setModelAddr(
+      model_: BytesLike,
+      addr_: string,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<ContractTransaction>;
+
+    setModelFee(
+      model_: BytesLike,
+      fee_: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<ContractTransaction>;
 
     setPaused(
       paused_: boolean,
@@ -1459,6 +1508,18 @@ export interface V2EngineV4 extends BaseContract {
     overrides?: CallOverrides
   ): Promise<BigNumber>;
 
+  setModelAddr(
+    model_: BytesLike,
+    addr_: string,
+    overrides?: Overrides & { from?: string | Promise<string> }
+  ): Promise<ContractTransaction>;
+
+  setModelFee(
+    model_: BytesLike,
+    fee_: BigNumberish,
+    overrides?: Overrides & { from?: string | Promise<string> }
+  ): Promise<ContractTransaction>;
+
   setPaused(
     paused_: boolean,
     overrides?: Overrides & { from?: string | Promise<string> }
@@ -1828,6 +1889,18 @@ export interface V2EngineV4 extends BaseContract {
       overrides?: CallOverrides
     ): Promise<BigNumber>;
 
+    setModelAddr(
+      model_: BytesLike,
+      addr_: string,
+      overrides?: CallOverrides
+    ): Promise<void>;
+
+    setModelFee(
+      model_: BytesLike,
+      fee_: BigNumberish,
+      overrides?: CallOverrides
+    ): Promise<void>;
+
     setPaused(paused_: boolean, overrides?: CallOverrides): Promise<void>;
 
     setSolutionMineableRate(
@@ -2020,6 +2093,24 @@ export interface V2EngineV4 extends BaseContract {
 
     "Initialized(uint8)"(version?: null): InitializedEventFilter;
     Initialized(version?: null): InitializedEventFilter;
+
+    "ModelAddrChanged(bytes32,address)"(
+      id?: BytesLike | null,
+      addr?: null
+    ): ModelAddrChangedEventFilter;
+    ModelAddrChanged(
+      id?: BytesLike | null,
+      addr?: null
+    ): ModelAddrChangedEventFilter;
+
+    "ModelFeeChanged(bytes32,uint256)"(
+      id?: BytesLike | null,
+      fee?: null
+    ): ModelFeeChangedEventFilter;
+    ModelFeeChanged(
+      id?: BytesLike | null,
+      fee?: null
+    ): ModelFeeChangedEventFilter;
 
     "ModelRegistered(bytes32)"(
       id?: BytesLike | null
@@ -2335,6 +2426,18 @@ export interface V2EngineV4 extends BaseContract {
       t: BigNumberish,
       ts: BigNumberish,
       overrides?: CallOverrides
+    ): Promise<BigNumber>;
+
+    setModelAddr(
+      model_: BytesLike,
+      addr_: string,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<BigNumber>;
+
+    setModelFee(
+      model_: BytesLike,
+      fee_: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<BigNumber>;
 
     setPaused(
@@ -2680,6 +2783,18 @@ export interface V2EngineV4 extends BaseContract {
       t: BigNumberish,
       ts: BigNumberish,
       overrides?: CallOverrides
+    ): Promise<PopulatedTransaction>;
+
+    setModelAddr(
+      model_: BytesLike,
+      addr_: string,
+      overrides?: Overrides & { from?: string | Promise<string> }
+    ): Promise<PopulatedTransaction>;
+
+    setModelFee(
+      model_: BytesLike,
+      fee_: BigNumberish,
+      overrides?: Overrides & { from?: string | Promise<string> }
     ): Promise<PopulatedTransaction>;
 
     setPaused(
